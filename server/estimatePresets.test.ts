@@ -31,21 +31,19 @@ function person(role: NonNullable<TrpcContext["user"]>["role"]) {
 
 describe("定型見積メニュー（標準施工単価と独立）", () => {
   const owner = person("owner");
-  it("ブラインド・GT・捕虫器・はいはい店番の初期分類を表示し、価格は未登録", async () => {
+  it("保存済みの有効な分類と項目を返し、編集済み名称・単価を初期値で上書きしない", async () => {
+    const db = (await getDb())!;
+    const categories = await db.select().from(estimatePresetCategories).where(eq(estimatePresetCategories.isActive, true));
+    const items = await db.select().from(estimatePresetItems).where(eq(estimatePresetItems.isActive, true));
     const rows = await owner.estimatePresets.list();
-    expect(rows.map(x => x.name)).toEqual(
-      expect.arrayContaining([
-        "ブラインド",
-        "GT蓋・GT内かご",
-        "捕虫器取付",
-        "はいはい店番取付",
-      ])
+    expect(rows.map(x => ({ id: x.id, name: x.name })).sort((a, b) => a.id.localeCompare(b.id))).toEqual(
+      categories.map(x => ({ id: x.id, name: x.name })).sort((a, b) => a.id.localeCompare(b.id))
     );
-    const gt = rows.find(x => x.id === "grease-trap")!;
-    expect(gt.items.map(x => x.name)).toEqual(
-      expect.arrayContaining(["GT蓋", "GT内かご"])
-    );
-    expect(gt.items.every(x => x.unitPrice === null)).toBe(true);
+    for (const category of rows) {
+      expect(category.items.map(x => ({ id: x.id, name: x.name, unitPrice: x.unitPrice })).sort((a, b) => a.id.localeCompare(b.id))).toEqual(
+        items.filter(x => x.categoryId === category.id).map(x => ({ id: x.id, name: x.name, unitPrice: x.unitPrice })).sort((a, b) => a.id.localeCompare(b.id))
+      );
+    }
   });
   it("定型追加は数量だけ未知のまま、設定した定型単価だけ使う（標準単価非連動）", () => {
     const base = {

@@ -118,6 +118,7 @@ import { StoreMasterLinkPanel } from "./StoreMasterLinkPanel";
 import { CaseAssigneeSelect } from "@/components/CaseAssigneeSelect";
 import { PartnerCaseReadOnly } from "@/components/PartnerCaseReadOnly";
 import { EmergencySurveyDateCard } from "@/components/EmergencySurveyDateCard";
+import { CaseResponseDateEditor } from "@/components/CaseResponseDateEditor";
 import { CompletionDeadlineCard } from "@/components/CompletionDeadlineCard";
 import { CaseInternalMemoPanel } from "@/components/CaseInternalMemoPanel";
 import { CaseResponsibilitySelect } from "@/components/CaseResponsibilitySelect";
@@ -884,6 +885,7 @@ function InfoTab({
         </CardContent>
       </Card>
 
+      {canManageCase && <CaseResponseDateEditor item={caseData} canEdit onUpdated={onUpdated} variant="card" />}
       {canManageCase && <EmergencySurveyDateCard caseData={caseData} onUpdated={onUpdated} />}
       {canManageCase && <CompletionDeadlineCard caseId={caseData.id} canEdit />}
       {canManageCase && <Card><CardContent className="p-5 space-y-3">
